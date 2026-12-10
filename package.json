@@ -1,0 +1,17 @@
+{
+  "name": "speed-to-lead-listener",
+  "version": "1.0.0",
+  "description": "Classifies website leads with Claude and routes them: SEND, QUEUE, or FLAG.",
+  "main": "server.js",
+  "private": true,
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --env-file=.env server.js",
+    "test": "node tests/smoke.js",
+    "send-test-lead": "node --env-file=.env scripts/send_test_lead.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

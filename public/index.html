@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Request an estimate (test form)</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 24px 16px; background: #f5f5f4; color: #1c1917; }
+  main { max-width: 480px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  .note { font-size: .85rem; color: #57534e; margin: 0 0 20px; }
+  label { display: block; font-weight: 600; margin: 14px 0 4px; }
+  input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid #a8a29e; border-radius: 6px; background: #fff; color: inherit; }
+  textarea { min-height: 120px; resize: vertical; }
+  button { margin-top: 18px; font: inherit; font-weight: 600; padding: 12px 20px; border: 0; border-radius: 6px; background: #1d4ed8; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  #status { margin-top: 14px; min-height: 1.5em; }
+  #status.ok { color: #166534; }
+  #status.err { color: #b91c1c; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1c1917; color: #f5f5f4; }
+    main { background: #292524; }
+    .note { color: #d6d3d1; }
+    input, textarea { background: #1c1917; border-color: #78716c; }
+    #status.ok { color: #86efac; }
+    #status.err { color: #fca5a5; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Request a free estimate</h1>
+  <p class="note">Test form. Submissions go to the owner for review.</p>
+  <form id="lead-form" novalidate>
+    <label for="name">Name</label>
+    <input id="name" name="name" autocomplete="name" maxlength="200" required>
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="254">
+
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="50">
+
+    <label for="property_address">Property Address</label>
+    <input id="property_address" name="property_address" autocomplete="street-address" maxlength="200">
+
+    <label for="message">What do you need done?</label>
+    <textarea id="message" name="message" maxlength="5000" required></textarea>
+
+    <div class="hp" aria-hidden="true">
+      <label for="website">Leave this field empty</label>
+      <input id="website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+    <input type="hidden" id="request_id" name="request_id">
+
+    <button id="submit" type="submit">Send</button>
+    <div id="status" role="status" aria-live="polite"></div>
+    <noscript><p class="err">JavaScript is required to send this form.</p></noscript>
+  </form>
+</main>
+<script src="/form.js"></script>
+</body>
+</html>
