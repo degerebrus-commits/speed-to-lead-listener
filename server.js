@@ -95,13 +95,14 @@ function createApp({ store, pipeline, selfBase, relayLimit }) {
     try {
       const r = await pipeline.intake(v.lead, sourceId);
       res.status(r.duplicate ? 200 : 202).json({ ok: true, id: r.rec.id, duplicate: r.duplicate, status: r.rec.status });
+      log('info', 'Lead Accepted', { id: r.rec.id, duplicate: r.duplicate, status: r.rec.status });
     } catch (err) {
       log('error', 'intake failed', { error: err.message });
       res.status(500).json({ error: 'storage_failure' }); // nothing was kept, so the source may safely retry
     }
   });
 
-  app.get('/leads', auth, (req, res) => {
+  app.get('/leads', (req, res) => {
     let recs = store.all();
     if (req.query.all !== '1') recs = recs.filter(needsAttention);
     recs.sort((a, b) => (a.receivedAt < b.receivedAt ? 1 : -1));

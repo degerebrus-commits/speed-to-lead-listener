@@ -33,7 +33,9 @@ async function sendEmail({ to, bcc, subject, text, replyTo, idempotencyKey }) {
   if (res.ok) {
     if (data && data.id) return { ok: true, id: data.id };
     return { ok: false, definitive: false, retryable: true, error: '2xx without a message id' };
+    log('info', 'Owner Notified', { to, subject: cleanSubject(subject), id: data.id });
   }
+
   const detail = data && (data.message || data.name) ? String(data.message || data.name).slice(0, 200) : 'error';
   const definitive = res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 409;
   return {
