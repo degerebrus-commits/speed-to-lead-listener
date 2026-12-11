@@ -65,3 +65,15 @@ npm test
 - JSON-file storage is fine for tens of leads a day. Move to Postgres beyond that.
 - Anti-spam on the public form is honeypot plus rate limits. Add Turnstile or reCAPTCHA if abuse appears.
 - No live availability: replies only ever offer the booking link.
+
+## Data Flow
+![DataFlow](./diagrams/data_flow_diagram.png)
+
+## UML
+![UML](./diagrams/uml_component_diagram.png)
+
+## ER diagram
+![ER](./diagrams/er_diagram.png)
+
+## Integrations Map
+![Integrations](./diagrams/integrations_diagram.png)
