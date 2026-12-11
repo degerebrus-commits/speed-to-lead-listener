@@ -69,8 +69,11 @@ npm test
 ## Data Flow
 ![DataFlow](./diagrams/data_flow_diagram.png)
 
-## UML
+## UML Component
 ![UML](./diagrams/uml_component_diagram.png)
+
+## UML Sequence
+![Sequence](./diagrams/uml_sequence_diagram.png)
 
 ## ER diagram
 ![ER](./diagrams/er_diagram.png)
