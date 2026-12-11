@@ -7,7 +7,7 @@
   "engines": { "node": ">=20.6" },
   "scripts": {
     "start": "node server.js",
-    "dev": "node --env-file=.env server.js",
+    "dev": "node --watch --env-file=.env server.js",
     "test": "node tests/smoke.js",
     "send-test-lead": "node --env-file=.env scripts/send_test_lead.js"
   },
