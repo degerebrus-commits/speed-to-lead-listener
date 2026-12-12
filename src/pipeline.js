@@ -6,6 +6,7 @@ const { guardDecision } = require('./guard');
 const { sendEmail } = require('./email');
 const { EMAIL_RE } = require('./validate');
 const log = require('./log');
+const { appendLeadRow } = require('./sheets');
 
 const MAX_NOTICE_ATTEMPTS = 36;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -189,6 +190,11 @@ function createPipeline(store, opts = {}) {
     if (r.ok) {
       rec.send = { ...rec.send, state: 'sent', providerId: r.id, at: now() };
       rec.status = 'routed';
+      try {
+        await appendLeadRow(rec);
+      } catch (err) {
+        log('error', 'google sheets append failed', { id: rec.id, error: err.message });
+      }
     } else if (r.definitive) {
       rec.send = { ...rec.send, state: 'failed', error: r.error, at: now() };
       rec.status = 'failed';
@@ -228,6 +234,11 @@ function createPipeline(store, opts = {}) {
       rec.send = { state: 'not_applicable' };
       addNotice(rec, 'route', `Needs you: ${l}`, `${d.reason}\n\n${leadBlock(rec)}`, rec.lead.email);
       rec.status = 'routed';
+      try {
+        await appendLeadRow(rec);
+      } catch (err) {
+        log('error', 'google sheets append failed', { id: rec.id, error: err.message });
+      }
       await persist(rec);
       return;
     }
@@ -239,6 +250,11 @@ function createPipeline(store, opts = {}) {
         `Why queued: ${d.reason}\n\nDraft reply to ${rec.lead.email || `the lead (no email, phone ${rec.lead.phone})`}:\n\n${draftBlock(rec)}\n\n${leadBlock(rec)}`,
         rec.lead.email);
       rec.status = 'routed';
+      try {
+        await appendLeadRow(rec);
+      } catch (err) {
+        log('error', 'google sheets append failed', { id: rec.id, error: err.message });
+      }
       await persist(rec);
       return;
     }
@@ -252,6 +268,11 @@ function createPipeline(store, opts = {}) {
         `Held, not sent to the lead (${gate}).\nWhy SEND: ${d.reason}\n\nDraft reply to ${rec.lead.email || 'the lead'}:\n\n${draftBlock(rec)}\n\n${leadBlock(rec)}`,
         rec.lead.email);
       rec.status = 'routed';
+      try {
+        await appendLeadRow(rec);
+      } catch (err) {
+        log('error', 'google sheets append failed', { id: rec.id, error: err.message });
+      }
       await persist(rec);
       return;
     }
