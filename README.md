@@ -80,3 +80,9 @@ npm test
 
 ## Integrations Map
 ![Integrations](./diagrams/integrations_diagram.png)
+
+
+
+
+
+
