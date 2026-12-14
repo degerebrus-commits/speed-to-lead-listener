@@ -26,7 +26,7 @@ function lintReply(reply) {
   if (/@/.test(reply) || /\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b/.test(reply)) issues.push('contains contact details');
   if (/^\s*[-*•]\s/m.test(reply)) issues.push('uses bullet points');
   if (reply.length > 800) issues.push('too long');
-  if (!/(?:^|\n)\s*Bob\s*$/.test(reply)) issues.push('not signed as Bob');
+  if (!/(?:^|\n)\s*Luis\s*$/.test(reply)) issues.push('not signed as Luis');
   return issues;
 }
 
