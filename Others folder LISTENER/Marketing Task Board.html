@@ -1,0 +1,554 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Marketing Task Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #111715;
+  --surface: #18201d;
+  --fg: #e7eeea;
+  --muted: #9aa8a1;
+  --line: #2b3732;
+  --accent: #60a5fa;
+  --todo: #8c9a94;
+  --progress: #e0a84a;
+  --blocked: #e26d6d;
+  --done: #60a5fa;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --fg: #1d2421;
+  --muted: #5c6661;
+  --line: #d9dfdb;
+  --accent: #2563eb;
+  --todo: #7a8580;
+  --progress: #b7791f;
+  --blocked: #b83a3a;
+  --done: #2563eb;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #111715;
+  --surface: #18201d;
+  --fg: #e7eeea;
+  --muted: #9aa8a1;
+  --line: #2b3732;
+  --accent: #60a5fa;
+  --todo: #8c9a94;
+  --progress: #e0a84a;
+  --blocked: #e26d6d;
+  --done: #60a5fa;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 1100px; margin: 0 auto; padding-block: 24px 48px; }
+header h1 { font-size: 1.6rem; margin: 0 0 4px; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); }
+.progress { margin: 20px 0 8px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.bar { flex: 1 1 200px; height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+.count { font-weight: 600; font-variant-numeric: tabular-nums; }
+#notice { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); }
+#notice[hidden] { display: none !important; }
+.views { display: flex; gap: 8px; margin-top: 14px; }
+.views button { font: inherit; cursor: pointer; background: transparent; color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 1px 12px; }
+.views button[aria-pressed="true"] { background: color-mix(in srgb, currentColor 18%, transparent); }
+.views button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cols[hidden], .list[hidden] { display: none !important; }
+.list { display: grid; gap: 8px; margin-top: 16px; }
+.lrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.lrow h3 { font-size: .95rem; margin: 0; overflow-wrap: anywhere; }
+.lrow[data-status="done"] h3 { text-decoration: line-through; color: var(--muted); }
+.lrow select { font: inherit; font-size: .85rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+.lrow .note { grid-column: 1 / -1; }
+.lrow .tags { grid-column: 1 / -1; }
+.cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 16px; }
+@media (max-width: 860px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.col { min-width: 0; }
+.col h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.col h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.col[data-status="todo"] { --c: var(--todo); }
+.col[data-status="in_progress"] { --c: var(--progress); }
+.col[data-status="done"] { --c: var(--done); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; display: grid; gap: 6px; min-width: 0; }
+.chip { justify-self: start; font-size: .72rem; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.card h3 { font-size: .95rem; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.card[data-status="done"] h3 { text-decoration: line-through; color: var(--muted); }
+.note { margin: 0; font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; white-space: pre-line; }
+.card select { font: inherit; font-size: .85rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; justify-self: start; max-width: 100%; }
+.card select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.empty { color: var(--muted); font-size: .85rem; border: 1px dashed var(--line); border-radius: 10px; padding: 12px; margin: 0; }
+.legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.chip[data-channel] { border-width: 1.5px; font-weight: 700; }
+.chip[data-channel="email"] { color: #8b5cf6; border-color: #8b5cf6; }
+.chip[data-channel="fb-dm"] { color: #f59e0b; border-color: #f59e0b; }
+.chip[data-channel="fb-post"] { color: #06b6d4; border-color: #06b6d4; }
+.chip[data-channel="video"] { color: #ec4899; border-color: #ec4899; }
+.chip[data-channel="research"] { color: #84cc16; border-color: #84cc16; }
+.chip[data-channel="tracking"] { color: #94a3b8; border-color: #94a3b8; }
+.chip[data-channel="decision"] { color: #f97316; border-color: #f97316; }
+.chip[data-channel="daily-goal"] { color: #22c55e; border-color: #22c55e; }
+.chip.due.overdue { color: var(--blocked); border-color: var(--blocked); }
+.chip[data-channel="blog"] { color: #facc15; border-color: #facc15; }
+.chip[data-channel="all"] { color: var(--fg); border-color: var(--fg); }
+.legend button { font: inherit; cursor: pointer; background: transparent; margin: 0; }
+.legend button[aria-pressed="true"] { background: color-mix(in srgb, currentColor 18%, transparent); }
+.legend button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.add { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-top: 16px; display: grid; gap: 10px; }
+.add-title { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0; }
+.add-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.add-grid .wide { grid-column: 1 / -1; }
+@media (max-width: 700px) { .add-grid { grid-template-columns: minmax(0, 1fr); } }
+.add label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); min-width: 0; }
+.add input, .add select, .add textarea { font: inherit; font-size: .9rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; width: 100%; }
+.add input:focus-visible, .add select:focus-visible, .add textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.add button { justify-self: start; font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+.add button:disabled { opacity: .6; cursor: default; }
+.del { justify-self: start; font: inherit; font-size: .8rem; color: var(--blocked); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+.del.armed { background: var(--blocked); color: #fff; border-color: var(--blocked); }
+.del:disabled { opacity: .6; cursor: default; }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.check { display: flex; align-items: center; gap: 6px; font-size: .9rem; }
+.edit-form { display: grid; gap: 8px; }
+.edit-form input, .edit-form select, .edit-form textarea { font: inherit; font-size: .9rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; width: 100%; }
+.edit-form input:focus-visible, .edit-form select:focus-visible, .edit-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+footer { margin-top: 28px; color: var(--muted); font-size: .85rem; }
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+</style>
+
+<main>
+  <header>
+    <h1>Marketing Task Board</h1>
+    <p>Marketing work in one place. Change a status and it saves for everyone who opens this page.</p>
+  </header>
+
+  <div class="progress">
+    <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+    <div class="count" id="count">Loading...</div>
+  </div>
+
+  <p id="notice" role="status" hidden></p>
+
+  <form id="addForm" class="add" autocomplete="off">
+    <h2 class="add-title">Add a task</h2>
+    <div class="add-grid">
+      <label>Title <input id="f-title" required maxlength="140"></label>
+      <label>Channel
+        <select id="f-channel">
+          <option value="email">Email</option>
+          <option value="fb-dm">FB DM</option>
+          <option value="fb-post">FB post</option>
+          <option value="video">Video</option>
+          <option value="research">Research</option>
+          <option value="tracking">Tracking</option>
+          <option value="decision">Decision</option>
+          <option value="daily-goal">Daily Goal</option>
+          <option value="blog">Blog Content</option>
+          <option value="all">All channels</option>
+        </select>
+      </label>
+      <label>Status
+        <select id="f-status">
+          <option value="todo">To do</option>
+          <option value="in_progress">In progress</option>
+          <option value="done">Done</option>
+        </select>
+      </label>
+      <label>Due date <input type="date" id="f-due"></label>
+      <label class="wide">Note <textarea id="f-note" rows="5" maxlength="1000"></textarea></label>
+      <div class="wide"><button type="button" id="f-template" class="del">Fill in note template</button></div>
+    </div>
+    <button type="submit" id="addBtn">Add task</button>
+  </form>
+
+  <div class="legend" role="group" aria-label="Filter by channel">
+    <button type="button" class="chip" aria-pressed="true">Show all</button>
+    <button type="button" class="chip" data-channel="email" aria-pressed="false">Email</button>
+    <button type="button" class="chip" data-channel="fb-dm" aria-pressed="false">FB DM</button>
+    <button type="button" class="chip" data-channel="fb-post" aria-pressed="false">FB post</button>
+    <button type="button" class="chip" data-channel="video" aria-pressed="false">Video</button>
+    <button type="button" class="chip" data-channel="research" aria-pressed="false">Research</button>
+    <button type="button" class="chip" data-channel="tracking" aria-pressed="false">Tracking</button>
+    <button type="button" class="chip" data-channel="decision" aria-pressed="false">Decision</button>
+    <button type="button" class="chip" data-channel="daily-goal" aria-pressed="false">Daily Goal</button>
+    <button type="button" class="chip" data-channel="blog" aria-pressed="false">Blog Content</button>
+  </div>
+
+  <div class="views" role="group" aria-label="View">
+    <button type="button" data-view="kanban" aria-pressed="true">Kanban</button>
+    <button type="button" data-view="list" aria-pressed="false">List</button>
+  </div>
+
+  <div class="cols" id="cols"></div>
+  <div class="list" id="list" hidden></div>
+
+  <footer>
+    Starter tasks. Edit or add tasks as the plan changes.
+  </footer>
+</main>
+
+<script>
+const TASKS = "tasks";
+const STATUSES = [
+  ["todo", "To do"],
+  ["in_progress", "In progress"],
+  ["done", "Done"],
+];
+
+let db = null;
+let items = {};
+let loaded = false;
+let filterChannel = "";
+let view = "kanban";
+let editingId = "";
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function notice(msg) {
+  const n = document.getElementById("notice");
+  n.textContent = msg;
+  n.hidden = !msg;
+}
+
+function statusOf(t) {
+  return STATUSES.some(s => s[0] === t.status) ? t.status : "todo";
+}
+
+function card(t) {
+  if (t.id === editingId) return editCard(t);
+  const c = el("article", "card");
+  c.dataset.status = t.status;
+  const sel = document.createElement("select");
+  sel.setAttribute("aria-label", "Status for " + (t.title || t.id));
+  for (const [key, label] of STATUSES) {
+    const o = document.createElement("option");
+    o.value = key;
+    o.textContent = label;
+    if (key === t.status) o.selected = true;
+    sel.append(o);
+  }
+  sel.addEventListener("change", () => setStatus(t.id, sel.value));
+  const labels = { email: "Email", "fb-dm": "FB DM", "fb-post": "FB post", video: "Video", research: "Research", tracking: "Tracking", decision: "Decision", "daily-goal": "Daily Goal", blog: "Blog Content", all: "All channels" };
+  const chip = el("span", "chip", labels[t.channel] || t.group || "General");
+  if (t.channel) chip.dataset.channel = t.channel;
+  const tags = el("div", "tags");
+  tags.append(chip);
+  const dc = dueChip(t);
+  if (dc) tags.append(dc);
+  c.append(tags, el("h3", "", t.title || t.id), el("p", "note", t.note || ""), sel);
+  const del = el("button", "del", "Delete");
+  del.type = "button";
+  del.addEventListener("click", () => armDelete(t, del));
+  const edit = el("button", "del", "Edit");
+  edit.type = "button";
+  edit.addEventListener("click", () => { editingId = t.id; render(); });
+  const row = el("div", "btns");
+  row.append(edit, del);
+  c.append(row);
+  return c;
+}
+
+function armDelete(t, btn) {
+  if (btn.dataset.armed !== "1") {
+    btn.dataset.armed = "1";
+    btn.textContent = "Confirm delete";
+    btn.classList.add("armed");
+    setTimeout(() => {
+      if (btn.isConnected && btn.dataset.armed === "1") {
+        btn.dataset.armed = "";
+        btn.textContent = "Delete";
+        btn.classList.remove("armed");
+      }
+    }, 4000);
+    return;
+  }
+  deleteTask(t.id, btn);
+}
+
+async function deleteTask(id, btn) {
+  if (!db) return;
+  btn.disabled = true;
+  try {
+    await db.collection(TASKS).doc(id).delete();
+    notice("");
+  } catch (e) {
+    notice("Could not delete that task. Try again.");
+    btn.disabled = false;
+  }
+}
+
+const CHANNEL_LABELS = { email: "Email", "fb-dm": "FB DM", "fb-post": "FB post", video: "Video", research: "Research", tracking: "Tracking", decision: "Decision", "daily-goal": "Daily Goal", blog: "Blog Content", all: "All channels" };
+
+const NOTE_TEMPLATE = "Goal: \n\nWhat needs to be done:\n1. \n2. \n3. \n\nDone when: ";
+
+function fillTemplate(textarea) {
+  const v = textarea.value.trim();
+  textarea.value = v ? v + "\n\n" + NOTE_TEMPLATE : NOTE_TEMPLATE;
+  textarea.focus();
+}
+
+function dueChip(t) {
+  if (!t.due) return null;
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const overdue = t.status !== "done" && t.due < today;
+  const c = el("span", "chip due" + (overdue ? " overdue" : ""), (overdue ? "Overdue " : "Due ") + t.due);
+  return c;
+}
+
+function editCard(t) {
+  const c = el("article", "card");
+  c.dataset.status = t.status;
+  const form = document.createElement("form");
+  form.className = "edit-form";
+
+  const title = document.createElement("input");
+  title.value = t.title || "";
+  title.required = true;
+  title.maxLength = 140;
+  title.setAttribute("aria-label", "Title");
+
+  const channel = document.createElement("select");
+  channel.setAttribute("aria-label", "Channel");
+  for (const [key, label] of Object.entries(CHANNEL_LABELS)) {
+    const o = document.createElement("option");
+    o.value = key;
+    o.textContent = label;
+    if (key === (t.channel || "all")) o.selected = true;
+    channel.append(o);
+  }
+
+  const note = document.createElement("textarea");
+  note.rows = 2;
+  note.maxLength = 1000;
+  note.value = t.note || "";
+  note.setAttribute("aria-label", "Note");
+
+  const save = el("button", "del armed", "Save");
+  save.type = "submit";
+  const cancel = el("button", "del", "Cancel");
+  cancel.type = "button";
+  cancel.addEventListener("click", () => { editingId = ""; render(); });
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    saveEdit(t.id, {
+      title: title.value.trim(),
+      channel: channel.value,
+      note: note.value.trim(),
+      due: dueInput.value,
+    }, save);
+  });
+
+  const dueInput = document.createElement("input");
+  dueInput.type = "date";
+  dueInput.value = t.due || "";
+  dueInput.setAttribute("aria-label", "Due date");
+
+  const row = el("div", "btns");
+  const tmpl = el("button", "del", "Fill in note template");
+  tmpl.type = "button";
+  tmpl.addEventListener("click", () => fillTemplate(note));
+  row.append(tmpl, save, cancel);
+  form.append(title, channel, note, dueInput, row);
+  c.append(form);
+  return c;
+}
+
+async function saveEdit(id, data, btn) {
+  if (!db || !data.title) return;
+  btn.disabled = true;
+  try {
+    await db.collection(TASKS).doc(id).update(data);
+    editingId = "";
+    notice("");
+    render();
+  } catch (e) {
+    notice("Could not save the edit. Try again.");
+    btn.disabled = false;
+  }
+}
+
+function render() {
+  const every = Object.values(items);
+  const all = filterChannel ? every.filter(t => t.channel === filterChannel) : every;
+  const done = all.filter(t => t.status === "done").length;
+  document.getElementById("count").textContent = loaded
+    ? `${done} of ${all.length} done`
+    : "Loading...";
+  document.getElementById("bar").style.width = all.length ? (done / all.length) * 100 + "%" : "0%";
+
+  const cols = document.getElementById("cols");
+  cols.replaceChildren();
+  for (const [key, label] of STATUSES) {
+    const col = el("section", "col");
+    col.dataset.status = key;
+    const list = all
+      .filter(t => statusOf(t) === key)
+      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    col.append(el("h2", "", `${label} (${list.length})`));
+    list.forEach(t => col.append(card(t)));
+    if (!list.length) col.append(el("p", "empty", "Nothing here yet."));
+    cols.append(col);
+  }
+  renderList(all);
+  cols.hidden = view !== "kanban";
+  document.getElementById("list").hidden = view !== "list";
+}
+
+function renderList(all) {
+  const list = document.getElementById("list");
+  list.replaceChildren();
+  const order = STATUSES.map(s => s[0]);
+  const rows = [...all].sort((a, b) =>
+    order.indexOf(statusOf(a)) - order.indexOf(statusOf(b)) || (a.order ?? 999) - (b.order ?? 999));
+  if (!rows.length) {
+    list.append(el("p", "empty", "No tasks match this filter."));
+    return;
+  }
+  for (const t of rows) {
+    const r = el("article", "lrow");
+    r.dataset.status = t.status;
+    const tags = el("div", "tags");
+    const chip = el("span", "chip", CHANNEL_LABELS[t.channel] || t.group || "General");
+    if (t.channel) chip.dataset.channel = t.channel;
+    tags.append(chip);
+    const dc = dueChip(t);
+    if (dc) tags.append(dc);
+    const sel = document.createElement("select");
+    sel.setAttribute("aria-label", "Status for " + (t.title || t.id));
+    for (const [key, label] of STATUSES) {
+      const o = document.createElement("option");
+      o.value = key;
+      o.textContent = label;
+      if (key === t.status) o.selected = true;
+      sel.append(o);
+    }
+    sel.addEventListener("change", () => setStatus(t.id, sel.value));
+    r.append(el("h3", "", t.title || t.id), sel, tags, el("p", "note", t.note || ""));
+    list.append(r);
+  }
+}
+
+async function setStatus(id, status) {
+  if (!db) return;
+  try {
+    await db.collection(TASKS).doc(id).update({ status });
+    notice("");
+  } catch (e) {
+    notice("Could not save that change. Try again.");
+    render();
+  }
+}
+
+document.getElementById("addForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!db) {
+    notice("Adding tasks is not available in this view.");
+    return;
+  }
+  const title = document.getElementById("f-title").value.trim();
+  if (!title) return;
+  const btn = document.getElementById("addBtn");
+  btn.disabled = true;
+  const order = Math.max(0, ...Object.values(items).map(t => t.order || 0)) + 1;
+  const channel = document.getElementById("f-channel").value;
+  const data = {
+    order,
+    group: "General",
+    title,
+    channel,
+    status: document.getElementById("f-status").value,
+    note: document.getElementById("f-note").value.trim(),
+    due: document.getElementById("f-due").value,
+  };
+  try {
+    await db.collection(TASKS).add(data);
+    document.getElementById("addForm").reset();
+    document.getElementById("f-title").focus();
+    notice("");
+  } catch (err) {
+    notice("Could not add the task. Try again.");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.querySelectorAll(".legend button").forEach(b => {
+  b.addEventListener("click", () => {
+    filterChannel = b.dataset.channel || "";
+    document.querySelectorAll(".legend button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  });
+});
+
+document.getElementById("f-template").addEventListener("click", () => {
+  fillTemplate(document.getElementById("f-note"));
+});
+
+document.querySelectorAll(".views button").forEach(b => {
+  b.addEventListener("click", () => {
+    view = b.dataset.view || "kanban";
+    document.querySelectorAll(".views button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  });
+});
+
+(async () => {
+  try {
+    db = window.claude ? await window.claude.use("db") : null;
+  } catch (e) {
+    db = null;
+  }
+  if (!db) {
+    loaded = true;
+    notice("Live tracking is not available in this view, so statuses cannot be changed here.");
+    render();
+    return;
+  }
+
+  const timer = setTimeout(() => {
+    if (!loaded) notice("The tracker has not loaded yet. It may be out of date until it connects.");
+  }, 10000);
+
+  db.collection(TASKS).onSnapshot(
+    snap => {
+      clearTimeout(timer);
+      items = {};
+      for (const d of snap.docs) {
+        if (d.exists) items[d.id] = { id: d.id, ...d.data() };
+      }
+      loaded = true;
+      if (!snap.metadata.fromCache || Object.keys(items).length) notice("");
+      if (!Object.keys(items).length && !snap.metadata.fromCache) {
+        notice("No tasks yet.");
+      }
+      render();
+    },
+    e => {
+      clearTimeout(timer);
+      loaded = true;
+      notice("Tracker unavailable: " + (e && e.message ? e.message : "unknown error"));
+      render();
+    }
+  );
+})();
+</script>
+
+</body></html>
