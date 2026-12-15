@@ -11,14 +11,18 @@ Receives website form leads, classifies each with Claude (`claude-sonnet-4-6`) i
 | QUEUE | Draft emailed to the owner, subject `Approve: reply for [name]`. Reply-To is the lead, so Reply plus paste works. |
 | FLAG | Owner gets `Needs you: [name]` with the one-line reason first. Never a draft. |
 
-Code-level backstop (`src/guard.js`): a SEND whose draft has a price, a promise or timeline, a foreign link, contact details, no booking-link placeholder, or no "Bob" sign-off is downgraded to QUEUE. So is a SEND where the lead mentions commercial/HOA/property-manager work or sounds like a complaint. Em dashes and exclamation points are fixed automatically.
+Code-level backstop (`src/guard.js`): a SEND whose draft has a price, a promise or timeline, a foreign link, contact details, no booking-link placeholder, or no "Luis" sign-off is downgraded to QUEUE. So is a SEND where the lead mentions commercial/HOA/property-manager work or sounds like a complaint. Em dashes and exclamation points are fixed automatically.
 
 ## Reliability
 
 - Every lead is written to `DATA_DIR/leads.json` (atomic write plus `.bak`) before processing. Dedupe key is the source request id (`x-request-id`, `Idempotency-Key`, or `request_id` in the body), falling back to a hash of the content.
+
 - The lead-facing send is marked `sending` on disk before the Resend call. A 4xx is recorded as `failed` (nothing sent). A 5xx, timeout, or restart mid-send is `unknown`: the lead is held, **never retried automatically**, and the owner is emailed `Check send: [name]`. After checking Resend, record the answer: `POST /lead/:id/reconcile {"outcome":"sent"|"not_sent"}`.
+
 - Owner emails retry with backoff, use Resend idempotency keys, and a 5-minute sweep re-delivers any that failed.
+
 - Classification failure (API down, unparseable output) emails the owner `Failed: [name]` with the full lead so it can be answered by hand.
+
 - On boot the server resumes unfinished leads. Uncaught exceptions alert the owner, then exit so Railway restarts it (`restartPolicyType: ON_FAILURE`).
 
 ## Endpoints
