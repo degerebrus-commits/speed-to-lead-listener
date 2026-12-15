@@ -102,7 +102,7 @@ function createApp({ store, pipeline, selfBase, relayLimit }) {
     }
   });
 
-  app.get('/leads', (req, res) => {
+  app.get('/leads', auth, (req, res) => {
     let recs = store.all();
     if (req.query.all !== '1') recs = recs.filter(needsAttention);
     recs.sort((a, b) => (a.receivedAt < b.receivedAt ? 1 : -1));

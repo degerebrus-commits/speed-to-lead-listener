@@ -42,16 +42,7 @@ function makeId(lead, sourceId) {
   return { id: `hash_${h}`, source: 'content_hash' };
 }
 
-  const DEDUPE_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-function contentHash(lead) {
-  return crypto
-    .createHash('sha256')
-    .update([lead.name, lead.email, lead.phone, lead.message].map((s) => String(s || '').toLowerCase().trim()).join('\u0001'))
-    .digest('hex')
-    .slice(0, 32);
-}
-function createPipeline(store, opts = {}) {
+  function createPipeline(store, opts = {}) {
   const retryDelays = opts.retryDelays || [1000, 4000];
   const inflight = new Set();
   const pending = new Set();
@@ -306,26 +297,18 @@ function createPipeline(store, opts = {}) {
     const { id, source } = makeId(lead, sourceId);
     const existing = store.get(id);
     if (existing) return { duplicate: true, rec: existing};
-	const hash = contentHash(lead);
-    const isAdminTest = typeof sourceId === 'string' && sourceId.startsWith('admin-test-');
-    if (!isAdminTest) {
-      const cutoff = Date.now() - DEDUPE_WINDOW_MS;
-      const twin = [...store.all()].find((r) => r.contentHash === hash && Date.parse(r.receivedAt) >= cutoff);
-      if (twin) return { duplicate: true, rec: twin };
-    }
     const rec = {
-      id,
-      idSource: source,
-	  contentHash: hash,
-      receivedAt: now(),
-      updatedAt: now(),
-      lead,
-      status: 'received',
-      decision: null,
-      approval: { state: 'pending_classification' },
-      send: { state: 'none' },
-      notices: [],
-      failures: [],
+    id,
+    idSource: source,
+    receivedAt: now(),
+    updatedAt: now(),
+    lead,
+    status: 'received',
+    decision: null,
+    approval: { state: 'pending_classification' },
+    send: { state: 'none' },
+    notices: [],
+    failures: [],
     };
     try {
       await store.save(rec); // memory is set synchronously, so concurrent duplicates see it
