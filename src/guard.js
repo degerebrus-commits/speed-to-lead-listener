@@ -11,10 +11,10 @@ const PRICE = [
   /\/\s*(?:ft|foot)\b/i,
   /\b(?:ballpark|starting (?:at|from)|starts at|as low as|ranges? (?:from|between)|usually runs|typically runs|runs around|runs about)\b/i,
 ];
-const PROMISE = /\b(?:guarantee[ds]?|definitely|my crew|our crew|start date|can be there|this week|next week|tomorrow|within \d+\s*(?:days?|weeks?|hours?)|as soon as)\b/i;
+const PROMISE = /\b(?:guarantee[ds]?|definitely|my crew|our crew|start date|can be there|this week|next week|tomorrow|within \d+\s*(?:days?|weeks?|hours?)|as soon as|quot(?:e|ed|es|ing)|make sure (?:it|they)\b|will last|built to last)\b/i;
 const ROBOTIC = /\b(?:thank you for reaching out|thanks for reaching out|we received your|your inquiry)\b/i;
-const COMMERCIAL = /\b(?:hoa|homeowners'? association|property manage(?:r|ment)|commercial|apartment complex|apartments|warehouse|business park|strip mall|church|school district|municipal|city of|county of)\b/i;
-const COMPLAINT = /\b(?:chargeback|dispute (?:the|this|my)|refund|lawyer|attorney|small claims|better business bureau|bbb|never called (?:me )?back|still waiting on|unacceptable)\b/i;
+const COMMERCIAL = /\b(?:hoa|homeowners'? association|property manage(?:r|ment)|commercial|apartment complex|apartments?|\d+[\s-]*units?|multi[\s-]?family|rental propert(?:y|ies)|warehouse|business park|strip mall|restaurant|industrial|developer|subdivision|parking lot|church|school district|municipal|city of|county of)\b/i;
+const COMPLAINT = /\b(?:chargeback|disput(?:e|ed|ing) (?:the|this|my)|refund|lawyer|attorney|small claims|better business bureau|bbb|(?:never|not|nobody|no one)\b[^.]{0,30}\b(?:called|returned|got) (?:me )?back|still waiting on|unacceptable|not happy|unhappy|warranty|you (?:guys )?(?:installed|built|put up))\b/i;
 
 function lintReply(reply) {
   const issues = [];
