@@ -11,7 +11,7 @@ Receives website form leads, classifies each with Claude (`claude-sonnet-4-6`) i
 | QUEUE | Draft emailed to the owner, subject `Approve: reply for [name]`. Reply-To is the lead, so Reply plus paste works. |
 | FLAG | Owner gets `Needs you: [name]` with the one-line reason first. Never a draft. |
 
-Code-level backstop (`src/guard.js`): a SEND whose draft has a price, a promise or timeline, a foreign link, contact details, no booking-link placeholder, or no "Bob" sign-off is downgraded to QUEUE. So is a SEND where the lead mentions commercial/HOA/property-manager work or sounds like a complaint. Em dashes and exclamation points are fixed automatically.
+Code-level backstop (`src/guard.js`): a SEND whose draft has a price, a promise or timeline, a foreign link, contact details, no booking-link placeholder, or no "Luis" sign-off is downgraded to QUEUE. So is a SEND where the lead mentions commercial/HOA/property-manager work or sounds like a complaint. Em dashes and exclamation points are fixed automatically.
 
 ## Reliability
 
