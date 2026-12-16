@@ -263,7 +263,8 @@ test('owner email outage: notice recorded failed, then delivered by the sweep', 
   resend = () => ({ status: 200, body: { id: 'em_late' } });
   await sleep(300);
   pipeline.sweep();
-  await sleep(100);
+  const deadline = Date.now() + 3000;
+  while (store.get(rec.id).notices[0].state !== 'sent' && Date.now() < deadline) await sleep(25);
   assert.equal(store.get(rec.id).notices[0].state, 'sent');
 });
 

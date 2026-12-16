@@ -1,5 +1,6 @@
 'use strict';
 const config = require('./config');
+const log = require('./log');
 
 const cleanSubject = (s) => String(s || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 200);
 
@@ -30,10 +31,12 @@ async function sendEmail({ to, bcc, subject, text, replyTo, idempotencyKey }) {
   let data = null;
   try { data = await res.json(); } catch { /* ignore */ }
 
-  if (res.ok) {
-    if (data && data.id) return { ok: true, id: data.id };
+    if (res.ok) {
+    if (data && data.id) {
+      log('info', 'email sent', { id: data.id, key: idempotencyKey || null });
+      return { ok: true, id: data.id };
+    }
     return { ok: false, definitive: false, retryable: true, error: '2xx without a message id' };
-    log('info', 'Owner Notified', { to, subject: cleanSubject(subject), id: data.id });
   }
 
   const detail = data && (data.message || data.name) ? String(data.message || data.name).slice(0, 200) : 'error';
