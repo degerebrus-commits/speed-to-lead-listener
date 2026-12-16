@@ -142,6 +142,7 @@ function makeId(lead, sourceId) {
       issues: g.issues,
     };
     rec.status = 'classified';
+    log('info', 'Lead Classified', { id: rec.id, classification: rec.decision.classification, downgraded: !!rec.decision.downgraded })
     await persist(rec);
   }
 
