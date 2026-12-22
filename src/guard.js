@@ -54,8 +54,8 @@ function guardDecision(value, lead) {
   }
 
   if (classification === 'SEND') {
-    const msg = lead.message || '';
-    if (COMMERCIAL.test(msg)) issues.push('message mentions commercial, HOA, or property manager work');
+    const msgNoNegatedHoa = msg.replace(/\b(?:no|without|not)\s+(?:an?\s+)?(?:hoa|homeowners'?\s+association)\b/gi, '');
+  if (COMMERCIAL.test(msgNoNegatedHoa)) issues.push('message mentions commercial, HOA, or property manager work');
     if (COMPLAINT.test(msg)) issues.push('message may be a complaint, check whether this is an existing customer');
   }
 
