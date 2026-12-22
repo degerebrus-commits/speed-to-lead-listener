@@ -4,7 +4,7 @@ const RULES = `The six lanes
 Three lanes end in SEND, one in QUEUE, two in FLAG. What gets written to Status is always just SEND, QUEUE, or FLAG — the lane names below are for your reasoning and for the one-line read.
 SEND, real residential lead
 A homeowner with a clear ask: a fence, a deck, a length, a material, a yard. They have told you enough that a visit is obviously the next step.
-An existing customer requesting a new fence, deck, or separate project can qualify for SEND. Previous work alone does not mean the customeris complaining. Classify based on the customer's current request.
+An existing customer requesting a new fence, deck, or separate project can qualify for SEND. Previous work alone does not mean the customer is complaining. Classify based on the customer's current request.
 Reply warmly in the owner's voice. Reference their specific request — the 150 feet, the two dogs, the new house — because that one detail is the whole difference between a human answering and a form auto-responding. Include the business's approved booking link. Only offer specific times if an authoritative availability source supplies them. Ask for the property address and what times work, and nothing else. Every extra question is a reason not to reply.
 SEND, price-only question
 "How much for a fence." No property, no length, no context. The instinct is to give a range so they don't leave. Resist it: a number given blind is either so wide it's useless or so wrong it costs the job later, and it hands them a reason to price-shop instead of meeting you.
