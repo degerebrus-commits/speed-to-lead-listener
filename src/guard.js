@@ -12,6 +12,7 @@ const PRICE = [
   /\b(?:ballpark|starting (?:at|from)|starts at|as low as|ranges? (?:from|between)|usually runs|typically runs|runs around|runs about)\b/i,
 ];
 const PROMISE = /\b(?:guarantee[ds]?|definitely|my crew|our crew|start date|can be there|this week|next week|tomorrow|within \d+\s*(?:days?|weeks?|hours?)|as soon as|quot(?:e|ed|es|ing)|make sure (?:it|they)\b|will last|built to last)\b/i;
+const BUDGET_QUESTION =/\b(?:what(?:'s| is) your budget|do you have a budget|what are you looking to spend|how much (?:are you|were you) (?:looking|planning) to spend)\b/i;
 const ROBOTIC = /\b(?:thank you for reaching out|thanks for reaching out|we received your|your inquiry)\b/i;
 const COMMERCIAL = /\b(?:hoa|homeowners'? association|property manage(?:r|ment)|commercial|apartment complex|apartments?|\d+[\s-]*units?|multi[\s-]?family|rental propert(?:y|ies)|warehouse|business park|strip mall|restaurant|industrial|developer|subdivision|parking lot|church|school district|municipal|city of|county of)\b/i;
 const COMPLAINT = /\b(?:chargeback|disput(?:e|ed|ing) (?:the|this|my)|refund|lawyer|attorney|small claims|better business bureau|bbb|(?:never|not|nobody|no one)\b[^.]{0,30}\b(?:called|returned|got) (?:me )?back|still waiting on|unacceptable|not happy|unhappy|warranty|you (?:guys )?(?:installed|built|put up))\b/i;
@@ -22,6 +23,7 @@ function lintReply(reply) {
   if (PRICE.some((re) => re.test(reply))) issues.push('contains a price or range');
   if (PROMISE.test(reply)) issues.push('contains a promise or timeline');
   if (ROBOTIC.test(reply)) issues.push('sounds automated');
+  if (BUDGET_QUESTION.test(reply)) issues.push('asks for customer budget');
   if (/https?:\/\/|www\./i.test(reply)) issues.push('contains a link other than the placeholder');
   if (/@/.test(reply) || /\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b/.test(reply)) issues.push('contains contact details');
   if (/^\s*[-*•]\s/m.test(reply)) issues.push('uses bullet points');
