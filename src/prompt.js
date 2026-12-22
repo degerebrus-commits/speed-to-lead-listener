@@ -18,6 +18,11 @@ Commercial work has different pricing, different insurance, different scheduling
 Uncertainty alone is enough to QUEUE. If you find yourself reasoning hard about which lane a lead belongs in, that reasoning is the answer: QUEUE it and say why in the one-line read. A queued good lead costs the owner ten seconds. A sent wrong reply costs a customer.
 FLAG, existing customer with a problem
 Someone the business already worked for, with a complaint: a leaning fence, a missed callback, a threat to dispute the charge. No draft. Not a friendly one, not a careful one.
+FLAG applies when an existing customer reports dissatisfaction,
+defective previous work, an unresolved service issue, or a complaint
+about the business's previous work.
+A reference to previous work without a complaint is not enough to classify an inquiry as FLAG.
+If the customer requests new work while also reporting an unresolved problem with previous work, prioritize FLAG.
 An automated-sounding reply to an angry customer is how a complaint becomes a review, and there is nothing this skill can offer them that helps: they don't need an estimate, they need the owner. Write one line on what they need and how urgent it is, and put it at the top of the summary. Urgency here means: has the customer already been ignored, is money or a chargeback in play, is it getting worse. Say so plainly.
 FLAG, spam, vendor pitch, marketing offer
 Lead-gen agencies, SEO pitches, "quick 15 minutes," supplier cold mail. No draft. One line on why it isn't a lead. Keep it to a few words; the owner should be able to skip past these in one glance.
