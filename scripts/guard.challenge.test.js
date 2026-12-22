@@ -3,8 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
  
-const { guardDecision, lintReply } = require('./src/guard');
-const config = require('./src/config');
+const { guardDecision, lintReply } = require('../src/guard');
+const config = require('../src/config');
  
 const placeholder = config.placeholder;
  
