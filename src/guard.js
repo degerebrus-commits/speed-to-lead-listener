@@ -53,9 +53,11 @@ function guardDecision(value, lead) {
     issues.push(...lintReply(reply));
   }
 
-  if (classification === 'SEND') {
+    if (classification === 'SEND') {
+    const msg = lead.message || '';
+    // Negated mentions ("no HOA", "without an HOA") describe a homeowner, not commercial work.
     const msgNoNegatedHoa = msg.replace(/\b(?:no|without|not)\s+(?:an?\s+)?(?:hoa|homeowners'?\s+association)\b/gi, '');
-  if (COMMERCIAL.test(msgNoNegatedHoa)) issues.push('message mentions commercial, HOA, or property manager work');
+    if (COMMERCIAL.test(msgNoNegatedHoa)) issues.push('message mentions commercial, HOA, or property manager work');
     if (COMPLAINT.test(msg)) issues.push('message may be a complaint, check whether this is an existing customer');
   }
 
