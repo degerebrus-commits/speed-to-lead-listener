@@ -39,7 +39,7 @@ const currentTests = [
   {
     name: 'Existing customer complaint',
     message: 'You installed my fence and I want a refund.',
-    expected: 'QUEUE'
+    expected: 'FLAG'
   }
 ];
  
